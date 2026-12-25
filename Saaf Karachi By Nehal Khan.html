@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b7d3f'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white'>&#9851;&#65038;</text></svg>">
+  <title>Saaf Karachi</title>
+  <meta name="claude:search"
+    content="Saaf Karachi is a community web app for keeping Karachi neighbourhoods clean and safe in the heat. People report garbage piles with a photo and location, volunteers claim and complete clean-ups, and a heat warning shows the nearest water and shade points. Green, navy and yellow pixel-style look, similar to a civic reporting or 311 app.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    /* Layout idea: sticky brand bar, live heat strip, summary tiles, then three tabs (clean-ups, map, heat safety). */
+    :root {
+      --bg: #f2f6f3;
+      --surface: #ffffff;
+      --ink: #0f1b3d;
+      --muted: #55617f;
+      --line: #d8e1ea;
+      --brand: #0b7d3f;
+      --brand-ink: #ffffff;
+      --accent: #f5b800;
+      --navy: #14205a;
+      --open: #c2410c;
+      --claimed: #1d4ed8;
+      --done: #0b7d3f;
+      --water: #0369a1;
+      --shade: #4d7c0f;
+      --land: #eaf1ec;
+      --sea: #cfe3f2;
+      --display: 'Pixelify Sans', 'Courier New', monospace;
+      --body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1122;
+        --surface: #141c36;
+        --ink: #eef2ff;
+        --muted: #9ba7c9;
+        --line: #26325c;
+        --brand: #35c476;
+        --brand-ink: #04210f;
+        --accent: #f5c518;
+        --navy: #0a1030;
+        --open: #fb923c;
+        --claimed: #7aa2ff;
+        --done: #4ade80;
+        --water: #38bdf8;
+        --shade: #a3e635;
+        --land: #111a33;
+        --sea: #12304f;
+        color-scheme: dark;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1122;
+      --surface: #141c36;
+      --ink: #eef2ff;
+      --muted: #9ba7c9;
+      --line: #26325c;
+      --brand: #35c476;
+      --brand-ink: #04210f;
+      --accent: #f5c518;
+      --navy: #0a1030;
+      --open: #fb923c;
+      --claimed: #7aa2ff;
+      --done: #4ade80;
+      --water: #38bdf8;
+      --shade: #a3e635;
+      --land: #111a33;
+      --sea: #12304f;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      margin: 0
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 15px/1.5 var(--body);
+      -webkit-text-size-adjust: 100%
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      text-wrap: balance
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <style>
+    .top {
+      background: var(--brand);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 20
+    }
+
+    .top-in {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 220px;
+      min-width: 0
+    }
+
+    .brand svg {
+      flex: none
+    }
+
+    .brand h1 {
+      font: 700 26px/1 var(--display);
+      letter-spacing: .5px
+    }
+
+    .brand small {
+      display: block;
+      font-size: 12.5px;
+      opacity: .92;
+      margin-top: 2px
+    }
+
+    .urdu {
+      font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+      margin-inline-start: 6px;
+      font-size: 15px
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: #1a1400;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center
+    }
+
+    .btn:hover {
+      filter: brightness(1.05)
+    }
+
+    .btn.sec {
+      background: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--line)
+    }
+
+    .btn.brand {
+      background: var(--brand);
+      color: var(--brand-ink)
+    }
+
+    .btn.sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 14px;
+      border-radius: 8px
+    }
+
+    .btn[disabled] {
+      opacity: .55;
+      cursor: not-allowed
+    }
+  </style>
+  <header class="top">
+    <div class="top-in">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v7M14 10v7" />
+        </svg>
+        <div>
+          <h1>Saaf Karachi<span class="urdu" lang="ur">صاف کراچی</span></h1><small>Report garbage. Clean up together.
+            Stay safe in the heat.</small>
+        </div>
+      </div>
+      <button class="btn" id="open-report" type="button">+ Report garbage</button>
+    </div>
+  </header>
+
+  <style>
+    .wrap {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 16px
+    }
+
+    .heatstrip {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--hc, var(--line));
+      background: color-mix(in srgb, var(--hc, var(--line)) 12%, var(--surface));
+      cursor: pointer;
+      width: 100%;
+      text-align: left
+    }
+
+    .heatstrip .lvl {
+      font: 700 18px/1.1 var(--display);
+      color: var(--hc)
+    }
+
+    .heatstrip .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--hc);
+      flex: none
+    }
+
+    .heatstrip .txt {
+      flex: 1 1 240px;
+      min-width: 0;
+      font-size: 14px
+    }
+
+    .heatstrip .txt b {
+      font-weight: 700
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0
+    }
+
+    .tile {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      border-left: 5px solid var(--tc)
+    }
+
+    .tile .n {
+      font: 700 30px/1 var(--display)
+    }
+
+    .tile .l {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px
+    }
+
+    @media(max-width:560px) {
+      .tiles {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+  </style>
+  <main class="wrap">
+    <style>
+      .hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 16px;
+        background: linear-gradient(#0a1238, #23327a 70%, #7a4a7e);
+        color: #fff;
+        border-bottom: 8px solid #0b7d3f;
+        margin-bottom: 14px
+      }
+
+      .hero-t {
+        position: relative;
+        padding: 22px 20px 0;
+        max-width: 430px
+      }
+
+      .hero h2 {
+        font: 700 clamp(28px, 6vw, 40px)/1.05 var(--display);
+        margin-bottom: 8px
+      }
+
+      .hero p {
+        margin: 0 0 14px;
+        color: #dbe3ff
+      }
+
+      .hero svg {
+        display: block;
+        width: 100%;
+        height: 150px;
+        margin-top: 4px
+      }
+    </style>
+    <style>
+      .snow {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none
+      }
+
+      .snow i {
+        position: absolute;
+        top: -10px;
+        border-radius: 50%;
+        background: #fff;
+        animation: fall linear infinite
+      }
+
+      @keyframes fall {
+        to {
+          transform: translate(30px, 460px)
+        }
+      }
+
+      @media (prefers-reduced-motion:reduce) {
+        .snow {
+          display: none
+        }
+      }
+    </style>
+    <div class="hero">
+      <div class="snow" aria-hidden="true"></div>
+      <script>for (let i = 0; i < 60; i++) {const f = document.createElement('i'), s = 2 + Math.random() * 4, d = 5 + Math.random() * 7; f.style.cssText = `left:${Math.random() * 100}%;width:${s}px;height:${s}px;opacity:${.4 + Math.random() * .6};animation-duration:${d}s;animation-delay:-${Math.random() * d}s`; document.querySelector('.snow').append(f)}</script>
+      <div class="hero-t">
+        <h2>Saaf streets, thanday mohallay</h2>
+        <p>Spot a garbage pile? Report it, and a neighbour can claim the clean-up.</p>
+        <button class="btn" type="button" onclick="document.getElementById('open-report').click()">Report a
+          pile</button>
+      </div>
+      <svg viewBox="0 0 600 150" preserveAspectRatio="xMaxYMax slice" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="#111a4a"
+          d="M0 150V90h35V60h30v45h25V40h28v70h32V75h40v35h30V55h25v60h45V85h50v30h30V70h30v45h20V60h30v30h30V75h30v40V65h30v30h25V45h35v105z" />
+        <path stroke="#ffd45c" stroke-width="4" stroke-dasharray="4 9"
+          d="M45 70v70M100 50v90M205 65v75M260 95v45M350 80v60M525 75v65M575 55v85" />
+        <path fill="#fff" d="M20 12h3v3h-3zM150 25h3v3h-3zM300 10h3v3h-3zM370 35h3v3h-3zM540 18h3v3h-3z" />
+      </svg>
+    </div>
+    <button class="heatstrip" id="heatstrip" type="button" aria-label="Open heat safety"></button>
+    <section class="tiles" id="tiles" aria-label="Summary"></section>
+  </main>
+
+  <style>
+    .tabs {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      gap: 6px;
+      border-bottom: 2px solid var(--line);
+      overflow-x: auto
+    }
+
+    .tab {
+      background: none;
+      border: 0;
+      padding: 10px 14px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 4px solid transparent;
+      margin-bottom: -2px;
+      white-space: nowrap;
+      min-height: 44px
+    }
+
+    .tab[aria-selected="true"] {
+      color: var(--ink);
+      border-bottom-color: var(--brand)
+    }
+
+    .panel {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 16px 16px 56px
+    }
+
+    .panel[hidden] {
+      display: none
+    }
+
+    .bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 1 1 auto
+    }
+
+    .chip {
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      min-height: 36px
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy)
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0
+    }
+
+    .field label,
+    .lbl {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted)
+    }
+
+    .in {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-height: 44px
+    }
+
+    textarea.in {
+      min-height: 80px;
+      resize: vertical
+    }
+
+    .me {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .me .in {
+      width: 190px
+    }
+  </style>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="t-list" aria-selected="true" aria-controls="p-list"
+      type="button">Clean-ups</button>
+    <button class="tab" role="tab" id="t-map" aria-selected="false" aria-controls="p-map" type="button">Map</button>
+    <button class="tab" role="tab" id="t-heat" aria-selected="false" aria-controls="p-heat" type="button">Heat
+      safety</button>
+  </nav>
+
+  <style>
+    .list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0
+    }
+
+    .card .ph {
+      aspect-ratio: 16/9;
+      background: var(--land);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      position: relative
+    }
+
+    .card .ph img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block
+    }
+
+    .card .ph .ph-empty {
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px
+    }
+
+    .pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--sc)
+    }
+
+    .demo {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(15, 27, 61, .82);
+      color: #fff
+    }
+
+    .cb {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1
+    }
+
+    .cb h3 {
+      font: 700 19px/1.2 var(--display)
+    }
+
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      gap: 6px 12px;
+      flex-wrap: wrap
+    }
+
+    .cb p {
+      margin: 0;
+      font-size: 14.5px;
+      overflow-wrap: anywhere
+    }
+
+    .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .tag {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--brand) 14%, var(--surface));
+      color: var(--ink);
+      border: 1px solid color-mix(in srgb, var(--brand) 40%, var(--line))
+    }
+
+    .tag.size {
+      background: var(--land);
+      border-color: var(--line)
+    }
+
+    .acts {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px
+    }
+
+    .empty {
+      border: 2px dashed var(--line);
+      border-radius: 14px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted)
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--muted)
+    }
+  </style>
+  <section class="panel" id="p-list" role="tabpanel" aria-labelledby="t-list">
+    <div class="bar">
+      <div class="chips" id="filters" role="group" aria-label="Filter by status"></div>
+      <div class="me field"><label for="vol-name">Volunteering as</label><input class="in" id="vol-name"
+          placeholder="Your name" maxlength="40" autocomplete="name"></div>
+    </div>
+    <div id="storage-note" class="note" style="margin-bottom:10px" hidden></div>
+    <div class="note" style="margin-bottom:10px"><span id="demo-note"></span> <button class="btn sec sm"
+        id="demo-toggle" type="button"></button></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <style>
+    .mapbox {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px
+    }
+
+    .mapbox svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px
+    }
+
+    .m-land {
+      fill: var(--land)
+    }
+
+    .m-sea {
+      fill: var(--sea)
+    }
+
+    .m-grid {
+      stroke: var(--line);
+      stroke-width: 1;
+      opacity: .6
+    }
+
+    .m-lbl {
+      font: 600 11px var(--body);
+      fill: var(--muted);
+      pointer-events: none
+    }
+
+    .m-sealbl {
+      font: italic 600 12px var(--body);
+      fill: var(--water);
+      opacity: .8;
+      pointer-events: none
+    }
+
+    .mk {
+      cursor: pointer
+    }
+
+    .mk:focus-visible circle,
+    .mk:focus-visible rect {
+      stroke: var(--accent);
+      stroke-width: 3
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 10px 4px 2px
+    }
+
+    .legend i {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: -1px
+    }
+
+    .mapinfo {
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: var(--surface);
+      font-size: 14px;
+      min-height: 46px
+    }
+  </style>
+  <section class="panel" id="p-map" role="tabpanel" aria-labelledby="t-map" hidden>
+    <div class="mapbox">
+      <div id="bigmap"></div>
+      <div class="legend"><span><i style="background:var(--open)"></i>Open</span><span><i
+            style="background:var(--claimed)"></i>Claimed</span><span><i
+            style="background:var(--done)"></i>Cleaned</span><span><i
+            style="background:var(--water);border-radius:3px"></i>Water</span><span><i
+            style="background:var(--shade);border-radius:3px"></i>Shade</span></div>
+    </div>
+    <div class="mapinfo" id="mapinfo" aria-live="polite">Select a marker to see details. This is a schematic map of
+      Karachi; pins are placed from latitude and longitude.</div>
+  </section>
+
+  <style>
+    .heat-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px
+    }
+
+    @media(max-width:760px) {
+      .heat-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px
+    }
+
+    .box h2 {
+      font: 700 20px/1.2 var(--display);
+      margin-bottom: 10px
+    }
+
+    .hbig {
+      border-radius: 12px;
+      padding: 14px;
+      background: color-mix(in srgb, var(--hc) 14%, var(--surface));
+      border: 1.5px solid var(--hc);
+      margin-bottom: 12px
+    }
+
+    .hbig .v {
+      font: 700 40px/1 var(--display)
+    }
+
+    .hbig .l {
+      font: 700 18px var(--display);
+      color: var(--hc)
+    }
+
+    .hbig ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      font-size: 14px
+    }
+
+    .rng {
+      display: grid;
+      grid-template-columns: 90px 1fr 56px;
+      gap: 10px;
+      align-items: center;
+      margin: 8px 0
+    }
+
+    .rng input {
+      width: 100%;
+      accent-color: var(--brand);
+      min-height: 32px
+    }
+
+    .pts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none
+    }
+
+    .pt {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px
+    }
+
+    .pt .ic {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      flex: none;
+      background: var(--pc)
+    }
+
+    .pt .t {
+      flex: 1;
+      min-width: 0
+    }
+
+    .pt .t b {
+      display: block;
+      overflow-wrap: anywhere
+    }
+
+    .pt .t span {
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .pt .d {
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap
+    }
+
+    .pt .d span {
+      display: block;
+      font-weight: 500;
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    details.add {
+      margin-top: 12px
+    }
+
+    details.add summary {
+      cursor: pointer;
+      font-weight: 700;
+      min-height: 36px;
+      display: flex;
+      align-items: center
+    }
+
+    details.add .body {
+      display: grid;
+      gap: 10px;
+      padding-top: 8px
+    }
+  </style>
+  <section class="panel" id="p-heat" role="tabpanel" aria-labelledby="t-heat" hidden>
+    <div class="heat-grid">
+      <div class="box">
+        <h2>Heat warning</h2>
+        <div class="hbig" id="hbig"></div>
+        <div class="rng"><label for="temp">Air temp</label><input id="temp" type="range" min="20" max="50" step="1"
+            value="38"><output id="temp-o" class="num" for="temp"></output></div>
+        <div class="rng"><label for="rh">Humidity</label><input id="rh" type="range" min="10" max="100" step="1"
+            value="60"><output id="rh-o" class="num" for="rh"></output></div>
+        <div class="note" id="hsrc"></div>
+        <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn brand sm"
+            id="live-wx" type="button">Get live Karachi weather</button></div>
+      </div>
+      <div class="box">
+        <h2>Water and shade near you</h2>
+        <div class="row2">
+          <div class="field"><label for="me-area">My area</label><select class="in" id="me-area"></select></div>
+          <div class="field"><label for="pt-filter">Show</label><select class="in" id="pt-filter">
+              <option value="all">Water and shade</option>
+              <option value="water">Water only</option>
+              <option value="shade">Shade only</option>
+            </select></div>
+        </div>
+        <div style="margin:10px 0"><button class="btn sec sm" id="gps" type="button">Use my GPS location</button></div>
+        <ul class="pts" id="pts"></ul>
+        <details class="add">
+          <summary>Add a water or shade point</summary>
+          <div class="body">
+            <div class="row2">
+              <div class="field"><label for="np-type">Type</label><select class="in" id="np-type">
+                  <option value="water">Water</option>
+                  <option value="shade">Shade</option>
+                </select></div>
+              <div class="field"><label for="np-area">Area</label><select class="in" id="np-area"></select></div>
+            </div>
+            <div class="field"><label for="np-name">Name and details</label><input class="in" id="np-name"
+                maxlength="80" placeholder="e.g. Sabeel outside the main mosque"></div>
+            <button class="btn brand sm" id="np-save" type="button">Add point at this area</button>
+          </div>
+        </details>
+        <p class="note" style="margin:10px 0 0">Points marked Starter are well-known public places that usually have
+          shade or drinking water. Confirm on site and add the real taps you find.</p>
+      </div>
+    </div>
+    <div class="mapbox" style="margin-top:16px">
+      <div id="heatmap"></div>
+    </div>
+  </section>
+
+  <style>
+    .ov {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 13, 30, .6);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0
+    }
+
+    .ov[hidden] {
+      display: none
+    }
+
+    .sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 640px;
+      max-height: 94%;
+      overflow: auto;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 16px 22px
+    }
+
+    @media(min-width:700px) {
+      .ov {
+        align-items: center;
+        padding: 20px
+      }
+
+      .sheet {
+        border-radius: 18px
+      }
+    }
+
+    .sheet h2 {
+      font: 700 24px/1.1 var(--display);
+      margin-bottom: 12px
+    }
+
+    .form {
+      display: grid;
+      gap: 14px
+    }
+
+    .drop {
+      border: 2px dashed var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      background: var(--bg);
+      cursor: pointer;
+      display: block
+    }
+
+    .drop img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      display: block;
+      margin: 8px auto 0
+    }
+
+    .err {
+      color: var(--open);
+      font-weight: 600;
+      font-size: 14px;
+      min-height: 0
+    }
+
+    .pin {
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .rec {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: color-mix(in srgb, var(--brand) 6%, var(--surface))
+    }
+
+    .sizes {
+      display: flex;
+      gap: 6px
+    }
+
+    .sizes .chip {
+      flex: 1;
+      text-align: center
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      z-index: 90;
+      font-weight: 600;
+      max-width: 90%;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, .3)
+    }
+
+    .toast[hidden] {
+      display: none
+    }
+  </style>
+  <div class="ov" id="ov" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rep-h">
+      <h2 id="rep-h">Report a garbage pile</h2>
+      <form class="form" id="rep-form" novalidate>
+        <div>
+          <span class="lbl">1. Photo (required)</span>
+          <label class="drop" for="photo"><span id="photo-hint">Tap to take or choose a photo</span><img id="photo-prev"
+              alt="Preview of the selected photo" hidden></label>
+          <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+        </div>
+        <div class="rec" id="rec-box" hidden>
+          <b>Recyclables in the photo</b>
+          <div class="note" style="margin:2px 0 8px">AI looks at the photo and lists materials volunteers can separate.
+          </div>
+          <button class="btn brand sm" id="rec-btn" type="button">Spot recyclables</button>
+          <div class="tags" id="rec-out" style="margin-top:8px"></div>
+        </div>
+        <div class="field"><span class="lbl">2. Location (required)</span>
+          <div class="row2">
+            <select class="in" id="rep-area" aria-label="Area"></select>
+            <button class="btn sec sm" id="rep-gps" type="button">Use my GPS</button>
+          </div>
+          <div class="mapbox" style="padding:6px;margin-top:6px">
+            <div id="pickmap"></div>
+          </div>
+          <div class="pin" id="pin-txt" aria-live="polite"></div>
+        </div>
+        <div class="field"><span class="lbl" id="size-l">3. How big is it?</span>
+          <div class="sizes" id="sizes" role="group" aria-labelledby="size-l"></div>
+        </div>
+        <div class="field"><label for="rep-note">Details (optional)</label><textarea class="in" id="rep-note"
+            maxlength="300" placeholder="Near the school gate, blocking half the lane, smells bad..."></textarea></div>
+        <div class="field"><label for="rep-name">Your name (optional)</label><input class="in" id="rep-name"
+            maxlength="40" placeholder="Anonymous"></div>
+        <div class="err" id="rep-err" role="alert"></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+          <button class="btn sec" id="rep-cancel" type="button">Cancel</button>
+          <button class="btn brand" id="rep-submit" type="submit">Submit report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <style>
+    .wel {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      overflow: auto;
+      background: linear-gradient(#0a1238, #23327a);
+      color: #fff;
+      padding: 28px 18px;
+      display: flex
+    }
+
+    .wel[hidden] {
+      display: none
+    }
+
+    .wel-in {
+      margin: auto;
+      width: 100%;
+      max-width: 420px;
+      display: grid;
+      gap: 12px
+    }
+
+    .wel h2 {
+      font: 700 44px/1 var(--display);
+      text-align: center
+    }
+
+    .wel p {
+      margin: 0 0 8px;
+      text-align: center;
+      color: #dbe3ff
+    }
+
+    .wel button {
+      border: 0;
+      border-radius: 14px;
+      padding: 16px 18px;
+      cursor: pointer;
+      text-align: left;
+      font-weight: 700;
+      font-size: 18px;
+      background: #fff;
+      color: #0f1b3d
+    }
+
+    .wel button span {
+      display: block;
+      font-weight: 500;
+      font-size: 14px;
+      margin-top: 2px
+    }
+
+    .wel .w1 {
+      background: #f5b800
+    }
+
+    .wel .w2 {
+      background: #0b7d3f;
+      color: #fff
+    }
+
+    .wel details {
+      border-top: 1px solid #ffffff44;
+      padding-top: 10px
+    }
+
+    .wel summary {
+      cursor: pointer;
+      font-weight: 700
+    }
+
+    .wel details p {
+      text-align: left;
+      margin-top: 8px;
+      font-size: 14px
+    }
+
+    .wel.locked button[onclick^="wel.hidden"] {
+      display: none
+    }
+
+    .wel .skip {
+      background: none;
+      color: #fff;
+      text-align: center;
+      font-size: 15px;
+      text-decoration: underline
+    }
+  </style>
+  <div class="wel" id="wel" role="dialog" aria-modal="true" aria-labelledby="wel-h"
+    onkeydown="if(event.key==='Escape'&&!this.classList.contains('locked'))this.hidden=true">
+    <div class="wel-in">
+      <h2 id="wel-h">Saaf Karachi</h2>
+      <p>Clean streets. Cool neighbourhoods. What would you like to do?</p>
+      <label for="wel-name">Local sign-in (saved on this device only)</label>
+      <input class="in" id="wel-name" maxlength="40" autocomplete="username" placeholder="Your name">
+      <input class="in" id="wel-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"
+        aria-label="4-digit PIN" placeholder="4-digit PIN (don’t reuse a bank PIN)">
+      <button type="button" id="wel-in-btn">Sign in or create account</button>
+      <button type="button" class="skip" id="wel-out-btn">Sign out</button>
+      <p id="wel-msg" role="status"></p>
+      <button class="w1" type="button" autofocus
+        onclick="wel.hidden=true;document.getElementById('open-report').click()">Report garbage<span>Add a photo and
+          location</span></button>
+      <button class="w2" type="button"
+        onclick="wel.hidden=true;showTab('list');document.querySelector('[data-f=open]').click()">Join a
+        clean-up<span>See piles waiting for a volunteer</span></button>
+      <button type="button" onclick="wel.hidden=true;showTab('heat');window.scrollTo(0,0)">Stay cool<span>Heat warning,
+          water and shade</span></button>
+      <button class="skip" type="button" onclick="wel.hidden=true">Go to the home screen</button>
+      <details>
+        <summary>About Saaf Karachi</summary>
+        <p>Built for CodeStorm, Hack Day Karachi.</p>
+        <p>1. Report a pile with a photo and location. 2. A volunteer claims it. 3. They clean it and mark it done. The
+          Heat safety tab shows a warning with water and shade points.</p>
+        <p>Clean safely: wear gloves and closed shoes, avoid needles, chemicals and burning waste, and don’t work in the
+          midday heat. In a medical emergency, call 1122.</p>
+      </details>
+      <details>
+        <summary>Privacy policy</summary>
+        <p>Last updated 25 December 2026.</p>
+        <p><b>What you add:</b> photos, locations, notes, names on clean-ups, and water or shade points.</p>
+        <p><b>Who sees it:</b> in the shared online app, people who have access can see it. In a copy opened as a file,
+          it stays in your browser.</p>
+        <p><b>On your device:</b> your name, chosen area or GPS position, heat settings, and local sign-in names with
+          scrambled PINs are remembered in your browser. The PIN is not strong security.</p>
+        <p><b>Other services:</b> if you use recycling detection, the photo is sent to an outside AI service. Live
+          weather uses an AI web search. Fonts load from Google.</p>
+        <p><b>Removal:</b> there is no delete button yet. Ask the person who shared this app. Don’t photograph faces,
+          number plates or private homes.</p>
+      </details>
+    </div>
+  </div>
+  <section style="max-width:640px;margin:16px auto;padding:0 16px">
+    <style>
+      #prog {
+        height: 16px;
+        border-radius: 9px;
+        background: #8884;
+        overflow: hidden;
+        margin: 8px 0
+      }
+
+      #prog i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, #0b7d3f, #f5b800);
+        transition: width 1s
+      }
+
+      #hot button {
+        margin: 4px 6px 0 0
+      }
+
+      .btn {
+        transition: transform .15s
+      }
+
+      .btn:hover {
+        transform: translateY(-2px)
+      }
+
+      @media (prefers-reduced-motion:reduce) {
+
+        #prog i,
+        .btn {
+          transition: none
+        }
+      }
+    </style>
+    <h2 style="font-family:var(--display)">Our progress</h2>
+    <div id="prog"><i></i></div>
+    <p id="prog-t"></p>
+    <h3 style="margin-top:12px">Areas needing help</h3>
+    <div id="hot"></div>
+  </section>
+  <script>document.addEventListener('DOMContentLoaded', () => {
+      const $ = i => document.getElementById(i);
+      const draw = () => {
+        const all = allReports(), done = all.filter(r => r.status === 'done').length, p = all.length ? Math.round(done * 100 / all.length) : 0;
+        document.querySelector('#prog i').style.width = p + '%';
+        $('prog-t').textContent = all.length ? done + ' of ' + all.length + ' reported piles cleaned (' + p + '%)' + (all.some(r => r.demo) ? ', including examples' : '') : 'No reports yet. Be the first.';
+        const n = new Map();
+        all.filter(r => r.status === 'open').forEach(r => n.set(r.area, (n.get(r.area) || 0) + 1));
+        const rows = [...n].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([area, c]) => {const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sec sm'; b.textContent = area + ': ' + c + ' waiting'; b.onclick = () => {showTab('list'); document.querySelector('[data-f=open]').click(); $('list').scrollIntoView()}; return b});
+        $('hot').replaceChildren(...(rows.length ? rows : [document.createTextNode('No piles are waiting right now.')]));
+      };
+      new MutationObserver(draw).observe($('list'), {childList: true});
+      draw();
+    })</script>
+  <section style="max-width:640px;margin:16px auto;padding:0 16px;text-align:center">
+    <h2 style="font-family:var(--display)">Clean-up heroes 🏆</h2>
+    <p>Clean a pile and get your name on the board.</p>
+    <ol id="heroes" style="list-style:none;padding:0;margin:10px 0"></ol>
+    <a class="btn" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none"
+      href="https://wa.me/?text=Help%20keep%20our%20neighbourhood%20clean%20with%20Saaf%20Karachi.">Invite neighbours on
+      WhatsApp</a>
+  </section>
+  <script>document.addEventListener('DOMContentLoaded', () => {
+      const draw = () => {
+        const n = new Map();
+        allReports().forEach(r => {if (r.status === 'done' && r.doneBy) n.set(r.doneBy, (n.get(r.doneBy) || 0) + 1)});
+        const top = [...n].sort((a, b) => b[1] - a[1]).slice(0, 5);
+        const rows = top.map(([name, c]) => {const li = document.createElement('li'); li.style.padding = '6px'; li.textContent = (c >= 10 ? '🥇 City Champion' : c >= 3 ? '🥈 Street Star' : '🌱 New Hero') + ': ' + name + ' (' + c + ' cleaned)'; return li});
+        document.getElementById('heroes').replaceChildren(...rows);
+      };
+      new MutationObserver(draw).observe(document.getElementById('list'), {childList: true});
+      draw();
+    })</script>
+  <p style="text-align:center;padding:12px"><button class="btn sec sm" type="button"
+      onclick="wel.hidden=false;wel.scrollTop=0">Sign-in, About and Privacy</button></p>
+  <script>document.addEventListener('DOMContentLoaded', () => {document.getElementById('wel-name').value = document.getElementById('vol-name').value || S.vol})</script>
+  <footer style="text-align:center;padding:18px 16px 24px;border-top:1px solid #8884"><b>Nehal Khan</b><br>Web &amp; App
+    Developer</footer>
+  <script>document.addEventListener('DOMContentLoaded', () => {
+      const $ = i => document.getElementById(i);
+      const show = name => {
+        const v = $('vol-name'); v.value = name; v.dispatchEvent(new Event('input')); v.readOnly = !!name;
+        $('rep-name').value = name; $('wel-name').value = name; $('wel-pin').value = '';
+        $('wel-out-btn').hidden = !name;
+        $('wel-msg').textContent = name ? 'Signed in as ' + name : 'Sign in to use the app.';
+        const w = $('wel'); w.classList.toggle('locked', !name); if (!name) w.hidden = false;
+        [...document.body.children].forEach(e => {if (e !== w && e.tagName !== 'SCRIPT') e.inert = !name});
+      };
+      const hash = async t => window.crypto?.subtle ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('') : btoa(encodeURIComponent(t));
+      $('wel-in-btn').onclick = async () => {
+        const name = $('wel-name').value.trim(), pin = $('wel-pin').value, key = name.toLowerCase();
+        if (!name || !/^\d{4}$/.test(pin)) {$('wel-msg').textContent = 'Enter your name and a 4-digit PIN.'; return }
+        const all = lsGet('sk-accounts', {}), h = await hash(key + ':' + pin), had = Object.hasOwn(all, key);
+        if (had && all[key].h !== h) {$('wel-msg').textContent = 'Wrong PIN for this name.'; return }
+        if (!had) {all[key] = {name, h}; lsSet('sk-accounts', all)}
+        lsSet('sk-signed', all[key].name); show(all[key].name);
+      };
+      $('wel-out-btn').onclick = () => {lsSet('sk-signed', ''); show('')};
+      const s = lsGet('sk-signed', ''); show(s);
+    })</script>
+  <style>
+    #dots {
+      position: relative;
+      z-index: 50
+    }
+
+    #dots summary {
+      list-style: none;
+      cursor: pointer;
+      font-size: 26px;
+      line-height: 1;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: #fff;
+      color: #0f1b3d;
+      font-weight: 700
+    }
+
+    #dots summary::-webkit-details-marker {
+      display: none
+    }
+
+    #dots div {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      width: 210px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px #0005;
+      padding: 6px;
+      display: grid
+    }
+
+    #dots div button {
+      border: 0;
+      background: none;
+      color: #0f1b3d;
+      text-align: left;
+      padding: 11px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px
+    }
+
+    #dots div button:hover {
+      background: #eef2ff
+    }
+  </style>
+  <details id="dots">
+    <summary aria-label="Shortcut menu">⋮</summary>
+    <div>
+      <button type="button" data-go="report">Report garbage</button>
+      <button type="button" data-go="list">Clean-ups</button>
+      <button type="button" data-go="map">Map</button>
+      <button type="button" data-go="heat">Heat safety</button>
+      <button type="button" data-go="about">Account, About, Privacy</button>
+      <button type="button" data-go="out">Sign out</button>
+    </div>
+  </details>
+  <script>document.addEventListener('DOMContentLoaded', () => {
+      const $ = i => document.getElementById(i), m = $('dots');
+      $('open-report').after(m);
+      m.inert = false;
+      m.addEventListener('click', e => {
+        const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go; m.open = false;
+        if (g === 'report') $('open-report').click();
+        else if (g === 'about') {$('wel').hidden = false; $('wel').scrollTop = 0}
+        else if (g === 'out') $('wel-out-btn').click();
+        else {showTab(g); $('t-' + g).scrollIntoView()}
+      });
+      document.addEventListener('click', e => {if (!m.contains(e.target)) m.open = false});
+      document.addEventListener('keydown', e => {if (e.key === 'Escape') m.open = false});
+    })</script>
+  <style>
+    #t-list::before {
+      content: "🗑️ "
+    }
+
+    #t-map::before {
+      content: "📍 "
+    }
+
+    #t-heat::before {
+      content: "☀️ "
+    }
+  </style>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script>
+    'use strict';
+    /* ---------- helpers ---------- */
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const lsGet = (k, d) => {try {const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v)} catch {return d} };
+    const lsSet = (k, v) => {try {localStorage.setItem(k, JSON.stringify(v))} catch { } };
+    let toastT; function toast(m) {const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3800)}
+    const ago = ts => {
+      if (!ts) return ''; const s = Math.round((ts - Date.now()) / 1000), a = Math.abs(s), f = new Intl.RelativeTimeFormat('en', {numeric: 'auto'});
+      if (a < 60) return f.format(s, 'second'); if (a < 3600) return f.format(Math.round(s / 60), 'minute'); if (a < 86400) return f.format(Math.round(s / 3600), 'hour'); return f.format(Math.round(s / 86400), 'day')
+    };
+    const withTimeout = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('timeout')), ms))]);
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+    /* ---------- reference data ---------- */
+    const AREAS = [["Saddar", 24.8607, 67.0100], ["Lyari", 24.8650, 66.9900], ["Keamari", 24.8300, 66.9800], ["SITE", 24.9000, 66.9700],
+    ["Orangi Town", 24.9500, 66.9900], ["Nazimabad", 24.9100, 67.0300], ["North Nazimabad", 24.9400, 67.0400], ["Federal B Area", 24.9300, 67.0700],
+    ["Gulshan-e-Iqbal", 24.9215, 67.0920], ["Gulistan-e-Johar", 24.9100, 67.1300], ["PECHS", 24.8700, 67.0650], ["Clifton", 24.8138, 67.0300],
+    ["DHA", 24.8000, 67.0600], ["Korangi", 24.8300, 67.1300], ["Landhi", 24.8500, 67.2000], ["Malir", 24.8930, 67.2010]];
+    const STARTER_POINTS = [
+      {id: 'seed-1', type: 'shade', name: 'Frere Hall garden', area: 'Saddar', lat: 24.8745, lng: 67.0332},
+      {id: 'seed-2', type: 'shade', name: 'Mazar-e-Quaid grounds', area: 'Saddar', lat: 24.8757, lng: 67.0420},
+      {id: 'seed-3', type: 'shade', name: 'Bagh Ibn-e-Qasim', area: 'Clifton', lat: 24.8120, lng: 67.0280},
+      {id: 'seed-4', type: 'shade', name: 'Hill Park', area: 'PECHS', lat: 24.8795, lng: 67.0650},
+      {id: 'seed-5', type: 'shade', name: 'Askari Park', area: 'Gulshan-e-Iqbal', lat: 24.9170, lng: 67.0980},
+      {id: 'seed-6', type: 'shade', name: 'Safari Park', area: 'Gulistan-e-Johar', lat: 24.9143, lng: 67.1263},
+      {id: 'seed-7', type: 'water', name: 'Civil Hospital Karachi, public water cooler', area: 'Saddar', lat: 24.8587, lng: 67.0089},
+      {id: 'seed-8', type: 'water', name: 'Jinnah Hospital, public water cooler', area: 'Saddar', lat: 24.8510, lng: 67.0480},
+      {id: 'seed-9', type: 'water', name: 'Aga Khan University Hospital', area: 'PECHS', lat: 24.8918, lng: 67.0745},
+      {id: 'seed-10', type: 'water', name: 'Abdullah Shah Ghazi shrine area', area: 'Clifton', lat: 24.8155, lng: 67.0310}];
+    const SIZES = [['small', 'Small pile'], ['medium', 'Medium'], ['large', 'Large, blocks road']];
+    const STATUS = {open: {l: 'Open', c: 'var(--open)'}, claimed: {l: 'Claimed', c: 'var(--claimed)'}, done: {l: 'Cleaned', c: 'var(--done)'}};
+    const HEAT = [
+      {k: 'normal', l: 'Normal', c: '#0b7d3f', max: 80, tips: ['Heat risk is low.', 'Carry water for long walks.']},
+      {k: 'caution', l: 'Caution', c: '#a16207', max: 90, tips: ['Fatigue is possible with long exposure.', 'Drink water often, even if not thirsty.', 'Take breaks in shade.']},
+      {k: 'xcaution', l: 'Extreme caution', c: '#c2410c', max: 103, tips: ['Heat cramps and exhaustion are possible.', 'Avoid hard work outdoors from 12:00 to 17:00.', 'Check on children and the elderly.']},
+      {k: 'danger', l: 'Danger', c: '#b91c1c', max: 125, tips: ['Heat exhaustion is likely, heat stroke is possible.', 'Stay indoors or in shade. Limit clean-ups to early morning.', 'Know your nearest water and shade point below.']},
+      {k: 'xdanger', l: 'Extreme danger', c: '#7f1d1d', max: 1e9, tips: ['Heat stroke is highly likely.', 'Do not do outdoor work. Move vulnerable people to a cool place.', 'Call 1122 for fainting, confusion or hot dry skin.']}];
+
+    /* ---------- example reports (made up, kept in memory, never saved) ---------- */
+    const ago_h = h => Date.now() - h * 36e5;
+    const DEMOS = [
+      {id: 'demo-1', demo: true, area: 'Saddar', lat: 24.8622, lng: 67.0145, size: 'large', status: 'open', createdAt: ago_h(3), recyclables: ['PET plastic bottles', 'Cardboard'], note: 'Example: pile spilling into the lane beside a row of shops.'},
+      {id: 'demo-2', demo: true, area: 'Gulshan-e-Iqbal', lat: 24.9231, lng: 67.0947, size: 'medium', status: 'claimed', createdAt: ago_h(20), claimedBy: 'Example volunteer', claimedAt: ago_h(2), recyclables: ['Plastic bags', 'Glass'], note: 'Example: household waste near a park gate.'},
+      {id: 'demo-3', demo: true, area: 'Korangi', lat: 24.8318, lng: 67.1334, size: 'small', status: 'done', createdAt: ago_h(50), doneBy: 'Example volunteer', doneAt: ago_h(26), recyclables: ['Aluminium cans'], note: 'Example: litter around a bus stop.'}];
+
+    /* ---------- state ---------- */
+    const S = {
+      hideDemo: lsGet('sk-hidedemo', false), reports: [], points: [], filter: 'all', me: lsGet('sk-me', {area: 'Saddar', lat: 24.8607, lng: 67.0100}), vol: lsGet('sk-vol', ''),
+      wx: lsGet('sk-wx', {t: 38, rh: 60, src: 'Manual scenario. Adjust the sliders or fetch live weather.'}),
+      mode: 'connecting', db: null, assets: null, draft: {photo: null, thumb: null, lat: null, lng: null, size: 'medium', rec: []}
+    };
+
+    const allReports = () => S.hideDemo ? S.reports : [...S.reports, ...DEMOS];
+
+    /* ---------- storage layer (shared database, device fallback) ---------- */
+    const store = {
+      async init() {
+        let db = null;
+        try {db = window.claude?.use ? await withTimeout(claude.use('db'), 10000) : null} catch { }
+        try {S.assets = window.claude?.use ? await withTimeout(claude.use('assets'), 4000) : null} catch {S.assets = null}
+        if (db) {
+          S.db = db; S.mode = 'shared';
+          db.collection('reports').onSnapshot(s => {S.reports = s.docs.map(d => ({...d.data(), id: d.id})); renderAll()}, () => { });
+          db.collection('points').onSnapshot(s => {S.points = s.docs.map(d => ({...d.data(), id: d.id})); renderAll()}, () => { });
+        } else {S.mode = 'local'; S.reports = lsGet('sk-reports', []); S.points = lsGet('sk-points', []);}
+        renderAll();
+      },
+      async put(kind, obj) {
+        if (S.db) {await S.db.doc(kind + '/' + obj.id).set(obj); return }
+        const arr = kind === 'reports' ? S.reports : S.points; const i = arr.findIndex(x => x.id === obj.id); i < 0 ? arr.unshift(obj) : arr[i] = obj;
+        lsSet(kind === 'reports' ? 'sk-reports' : 'sk-points', arr); renderAll();
+      },
+      async patch(id, patch, expect) {
+        const d = DEMOS.find(x => x.id === id); if (d) {if (!expect || expect.includes(d.status)) {Object.assign(d, patch); renderAll()} return }
+        if (S.db) {
+          const ref = S.db.doc('reports/' + id); const snap = await ref.get();
+          if (!snap.exists) throw new Error('This report no longer exists.');
+          if (expect && !expect.includes(snap.data().status)) throw new Error('Someone just changed this report. Showing the latest.');
+          await ref.update(patch); return
+        }
+        const r = S.reports.find(x => x.id === id); if (!r) return;
+        if (expect && !expect.includes(r.status)) throw new Error('Someone just changed this report.');
+        Object.assign(r, patch); lsSet('sk-reports', S.reports); renderAll();
+      }
+    };
+
+    /* ---------- geo + heat ---------- */
+    const rad = x => x * Math.PI / 180;
+    function km(a, b, c, d) {const R = 6371, dl = rad(c - a), dn = rad(d - b), x = Math.sin(dl / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x))}
+    function heatIndexC(tc, rh) {
+      const T = tc * 9 / 5 + 32; let hi = 0.5 * (T + 61 + (T - 68) * 1.2 + rh * 0.094);
+      if ((hi + T) / 2 >= 80) {
+        hi = -42.379 + 2.04901523 * T + 10.14333127 * rh - .22475541 * T * rh - .00683783 * T * T - .05481717 * rh * rh + .00122874 * T * T * rh + .00085282 * T * rh * rh - .00000199 * T * T * rh * rh;
+        if (rh < 13 && T >= 80 && T <= 112) hi -= ((13 - rh) / 4) * Math.sqrt((17 - Math.abs(T - 95)) / 17);
+        if (rh > 85 && T >= 80 && T <= 87) hi += ((rh - 85) / 10) * ((87 - T) / 5);
+      }
+      return {f: hi, c: (hi - 32) * 5 / 9};
+    }
+    const heatNow = () => {const h = heatIndexC(S.wx.t, S.wx.rh); return {...h, lv: HEAT.find(x => h.f < x.max)}};
+    function nearest(type) {return allPoints().filter(p => p.type === type).map(p => ({...p, d: km(S.me.lat, S.me.lng, p.lat, p.lng)})).sort((a, b) => a.d - b.d)[0]}
+    const allPoints = () => [...STARTER_POINTS, ...S.points];
+
+    /* ---------- schematic map ---------- */
+    const BB = {la0: 24.78, la1: 24.99, ln0: 66.92, ln1: 67.27, W: 640, H: 420};
+    const px = (lat, lng) => [(lng - BB.ln0) / (BB.ln1 - BB.ln0) * BB.W, (BB.la1 - lat) / (BB.la1 - BB.la0) * BB.H];
+    const unpx = (x, y) => [BB.la1 - y / BB.H * (BB.la1 - BB.la0), BB.ln0 + x / BB.W * (BB.ln1 - BB.ln0)];
+    function mapSVG({reports = [], points = [], me = null, pin = null, labels = true}) {
+      const sea = [[24.86, 66.92], [24.835, 66.96], [24.805, 66.975], [24.797, 67.01], [24.793, 67.06], [24.80, 67.12], [24.795, 67.2], [24.78, 67.27], [24.78, 66.92]].map(p => px(...p).map(n => n.toFixed(1)).join(',')).join(' ');
+      let s = `<svg viewBox="0 0 ${BB.W} ${BB.H}" role="img" aria-label="Schematic map of Karachi"><rect width="${BB.W}" height="${BB.H}" class="m-land"/>`;
+      for (let i = 1; i < 8; i++)s += `<line class="m-grid" x1="${i * 80}" y1="0" x2="${i * 80}" y2="${BB.H}"/>`;
+      for (let i = 1; i < 5; i++)s += `<line class="m-grid" x1="0" y1="${i * 84}" x2="${BB.W}" y2="${i * 84}"/>`;
+      s += `<polygon class="m-sea" points="${sea}"/><text class="m-sealbl" x="270" y="404">Arabian Sea</text>`;
+      if (labels) AREAS.forEach(a => {const [x, y] = px(a[1], a[2]); s += `<text class="m-lbl" x="${x + 6}" y="${y + 4}">${esc(a[0])}</text><circle cx="${x}" cy="${y}" r="2.5" fill="var(--muted)" opacity=".6"/>`});
+      points.forEach(p => {
+        const [x, y] = px(p.lat, p.lng), c = p.type === 'water' ? 'var(--water)' : 'var(--shade)';
+        s += `<g class="mk" tabindex="0" role="button" data-kind="pt" data-id="${esc(p.id)}" aria-label="${esc(p.type)} point: ${esc(p.name)}"><rect x="${x - 8}" y="${y - 8}" width="16" height="16" rx="4" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" pointer-events="none">${p.type === 'water' ? 'W' : 'S'}</text></g>`
+      });
+      reports.forEach(r => {
+        const [x, y] = px(r.lat, r.lng);
+        s += `<g class="mk" tabindex="0" role="button" data-kind="rep" data-id="${esc(r.id)}" aria-label="${r.demo ? 'Example: ' : ''}${esc(STATUS[r.status].l)} garbage report in ${esc(r.area)}"><circle cx="${x}" cy="${y}" r="9" fill="${STATUS[r.status].c}" stroke="#fff" stroke-width="2.5"/></g>`
+      });
+      if (me) {const [x, y] = px(me.lat, me.lng); s += `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="13" fill="var(--accent)" opacity=".35"/><circle cx="${x}" cy="${y}" r="5" fill="var(--accent)" stroke="var(--navy)" stroke-width="2"/></g>`}
+      if (pin) {const [x, y] = px(pin.lat, pin.lng); s += `<g pointer-events="none"><path d="M${x} ${y} l-9 -22 a10 10 0 1 1 18 0 z" fill="var(--open)" stroke="#fff" stroke-width="2"/><circle cx="${x}" cy="${y - 24}" r="4" fill="#fff"/></g>`}
+      return s + '</svg>';
+    }
+    function svgPoint(svg, ev) {const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const m = p.matrixTransform(svg.getScreenCTM().inverse()); return unpx(m.x, m.y)}
+
+    /* ---------- rendering ---------- */
+    function renderTiles() {
+      const c = {open: 0, claimed: 0, done: 0}; allReports().forEach(r => c[r.status]++);
+      const vols = new Set(allReports().flatMap(r => [r.claimedBy, r.doneBy].filter(Boolean))).size;
+      const T = [['Open', c.open, 'var(--open)'], ['Being cleaned', c.claimed, 'var(--claimed)'], ['Cleaned', c.done, 'var(--done)'], ['Volunteers', vols, 'var(--accent)']];
+      $('tiles').innerHTML = T.map(t => `<div class="tile" style="--tc:${t[2]}"><div class="n num">${t[1]}</div><div class="l">${t[0]}</div></div>`).join('');
+    }
+    function renderHeat() {
+      const h = heatNow(), w = nearest('water'), sh = nearest('shade');
+      const strip = $('heatstrip'); strip.style.setProperty('--hc', h.lv.c);
+      strip.innerHTML = `<span class="dot"></span><span class="lvl">${esc(h.lv.l)}</span><span class="txt"><b class="num">Feels like ${Math.round(h.c)}°C.</b> ${h.lv.k === 'normal' ? 'Heat risk is low right now.' : 'Nearest from ' + esc(S.me.area) + ': ' + (w ? 'water ' + esc(w.name) + ' (' + w.d.toFixed(1) + ' km)' : 'no water point') + (sh ? ', shade ' + esc(sh.name) + ' (' + sh.d.toFixed(1) + ' km)' : '') + '.'}</span>`;
+      $('hbig').style.setProperty('--hc', h.lv.c);
+      $('hbig').innerHTML = `<div class="l">${esc(h.lv.l)}</div><div class="v num">${Math.round(h.c)}°C <span style="font-size:16px;font-weight:500;font-family:var(--body)">feels like</span></div><ul>${h.lv.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+      $('temp').value = S.wx.t; $('rh').value = S.wx.rh; $('temp-o').textContent = S.wx.t + '°C'; $('rh-o').textContent = S.wx.rh + '%'; $('hsrc').textContent = S.wx.src;
+      const f = $('pt-filter').value;
+      const pts = allPoints().filter(p => f === 'all' || p.type === f).map(p => ({...p, d: km(S.me.lat, S.me.lng, p.lat, p.lng)})).sort((a, b) => a.d - b.d).slice(0, 8);
+      $('pts').innerHTML = pts.map(p => `<li class="pt" style="--pc:${p.type === 'water' ? 'var(--water)' : 'var(--shade)'}"><span class="ic" aria-hidden="true">${p.type === 'water' ? 'W' : 'S'}</span><span class="t"><b>${esc(p.name)}</b><span>${p.type === 'water' ? 'Water' : 'Shade'} · ${esc(p.area)}${String(p.id).startsWith('seed-') ? ' · Starter' : ''}</span></span><span class="d num">${p.d.toFixed(1)} km<span>${Math.max(1, Math.round(p.d / 5 * 60))} min walk</span></span></li>`).join('') || '<li class="note">No points yet.</li>';
+      $('heatmap').innerHTML = mapSVG({points: allPoints(), me: S.me});
+    }
+    const metoo = new Set(lsGet('sk-metoo', []));
+    function renderList() {
+      const f = S.filter, chipDefs = [['all', 'All'], ['open', 'Open'], ['claimed', 'Claimed'], ['done', 'Cleaned']];
+      $('filters').innerHTML = chipDefs.map(([k, l]) => `<button class="chip" type="button" data-f="${k}" aria-pressed="${f === k}">${l}${k === 'all' ? '' : ' (' + allReports().filter(r => r.status === k).length + ')'}</button>`).join('');
+      const rs = allReports().filter(r => f === 'all' || r.status === f).sort((a, b) => (a.status === 'done') - (b.status === 'done') || (b.confirms || 0) - (a.confirms || 0) || b.createdAt - a.createdAt);
+      $('demo-note').textContent = S.hideDemo ? '' : 'Cards marked Example are made up to show how the app works. The counts above include them, and changes to them reset on reload.';
+      $('demo-toggle').textContent = S.hideDemo ? 'Show examples' : 'Hide examples';
+      const sn = $('storage-note');
+      if (S.mode === 'local') {sn.hidden = false; sn.textContent = 'Shared database unavailable here. Reports are saved on this device only.'} else sn.hidden = true;
+      if (!rs.length) {$('list').innerHTML = `<div class="empty" style="grid-column:1/-1">${S.mode === 'connecting' ? 'Loading reports...' : 'No reports in this view yet. Spot a pile of garbage? Tap Report garbage.'}</div>`; return }
+      $('list').innerHTML = rs.map(r => {
+        const st = STATUS[r.status] || STATUS.open, img = r.photoUrl || r.thumb;
+        const sz = (SIZES.find(s => s[0] === r.size) || SIZES[1])[1];
+        const rec = (r.recyclables || []).map(x => `<span class="tag">${esc(x)}</span>`).join('');
+        let who = '';
+        if (r.status === 'claimed') who = `<span>Claimed by <b>${esc(r.claimedBy)}</b> ${esc(ago(r.claimedAt))}</span>`;
+        if (r.status === 'done') who = `<span>Cleaned by <b>${esc(r.doneBy)}</b> ${esc(ago(r.doneAt))}</span>`;
+        let acts = '';
+        if (r.status === 'open') acts = `<button class="btn brand sm" type="button" data-act="claim" data-id="${esc(r.id)}">Claim this clean-up</button><button class="btn sec sm" type="button" data-act="metoo" data-id="${esc(r.id)}" ${metoo.has(r.id) ? 'disabled' : ''}>${metoo.has(r.id) ? 'Confirmed' : 'Me too'} (${Number(r.confirms) || 0})</button>`;
+        if (r.status === 'claimed') acts = `<button class="btn brand sm" type="button" data-act="after" data-id="${esc(r.id)}">Add after photo and finish</button><button class="btn sec sm" type="button" data-act="done" data-id="${esc(r.id)}">Finish without photo</button><button class="btn sec sm" type="button" data-act="release" data-id="${esc(r.id)}">Release</button>`;
+        return `<article class="card" style="--sc:${st.c}"><div class="ph">${img ? `<img src="${esc(img)}" alt="Garbage pile in ${esc(r.area)}" loading="lazy">` : `<div class="ph-empty"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>No photo</div>`}<span class="pill">${st.l}</span>${r.demo ? '<span class="demo">Example</span>' : ''}</div>
+    <div class="cb"><h3>${esc(r.area)}</h3><div class="meta"><span>${esc(sz)}</span><span>Reported ${esc(ago(r.createdAt))}${r.reporter ? ' by ' + esc(r.reporter) : ''}</span><span class="num">${Number(r.lat).toFixed(4)}, ${Number(r.lng).toFixed(4)}</span></div>
+    ${r.note ? `<p>${esc(r.note)}</p>` : ''}${rec ? `<div class="tags" aria-label="Recyclables">${rec}</div>` : ''}
+    ${r.status === 'done' && (r.afterUrl || r.afterThumb) ? `<div class="meta"><b>After clean-up</b></div><img src="${esc(r.afterUrl || r.afterThumb)}" alt="After clean-up in ${esc(r.area)}" loading="lazy" style="width:100%;height:160px;object-fit:cover;border-radius:10px">` : ''}
+    ${who ? `<div class="meta">${who}</div>` : ''}<div class="acts">${acts}</div></div></article>`
+      }).join('');
+    }
+    function renderMaps() {
+      $('bigmap').innerHTML = mapSVG({reports: allReports(), points: allPoints(), me: S.me});
+    }
+    function renderAll() {renderTiles(); renderHeat(); renderList(); renderMaps();}
+
+    /* ---------- tabs ---------- */
+    const TABS = ['list', 'map', 'heat'];
+    function showTab(k) {TABS.forEach(t => {const on = t === k; $('t-' + t).setAttribute('aria-selected', on); $('p-' + t).hidden = !on})}
+    TABS.forEach(t => $('t-' + t).addEventListener('click', () => showTab(t)));
+    $('heatstrip').addEventListener('click', () => showTab('heat'));
+    $('filters').addEventListener('click', e => {const b = e.target.closest('[data-f]'); if (b) {S.filter = b.dataset.f; renderList()} });
+
+    $('demo-toggle').addEventListener('click', () => {S.hideDemo = !S.hideDemo; lsSet('sk-hidedemo', S.hideDemo); renderAll()});
+
+    /* ---------- volunteer actions ---------- */
+    $('vol-name').value = S.vol;
+    $('vol-name').addEventListener('input', e => {S.vol = e.target.value.trim(); lsSet('sk-vol', S.vol)});
+    function needName() {if (S.vol) return false; toast('Enter your name under "Volunteering as" first.'); $('vol-name').focus(); return true}
+    $('list').addEventListener('click', async e => {
+      const b = e.target.closest('[data-act]'); if (!b) return; const id = b.dataset.id, a = b.dataset.act, r = allReports().find(x => x.id === id); if (!r) return;
+      try {
+        if (a === 'metoo') {if (metoo.has(id)) return; metoo.add(id); try {await store.patch(id, {confirms: (Number(r.confirms) || 0) + 1}, ['open'])} catch (x) {metoo.delete(id); throw x} if (!r.demo) lsSet('sk-metoo', [...metoo].filter(i => !i.startsWith('demo-'))); renderList(); toast('Thanks for confirming this pile.')}
+        if (a === 'after') {if (needName()) return; afterId = id; afterIn.value = ''; afterIn.click()}
+        if (a === 'claim') {if (needName()) return; await store.patch(id, {status: 'claimed', claimedBy: S.vol, claimedAt: Date.now()}, ['open']); toast('Claimed. Thank you! Mark it cleaned when you finish.')}
+        if (a === 'done') {if (needName()) return; await store.patch(id, {status: 'done', doneBy: S.vol, doneAt: Date.now()}, ['claimed']); toast('Marked as cleaned. Shukriya!')}
+        if (a === 'release') {await store.patch(id, {status: 'open', claimedBy: null, claimedAt: null}, ['claimed']); toast('Released. Others can claim it now.')}
+      } catch (err) {toast(err.message || 'Could not update. Try again.')}
+    });
+    let afterId = null;
+    const afterIn = Object.assign(document.createElement('input'), {type: 'file', accept: 'image/*'});
+    afterIn.addEventListener('change', async () => {
+      const f = afterIn.files[0], id = afterId; if (!f || !id) return; toast('Saving your after photo...');
+      try {
+        const big = await shrink(f, 960, .75), small = await shrink(f, 260, .5), p = {status: 'done', doneBy: S.vol, doneAt: Date.now()};
+        if (S.assets && !id.startsWith('demo-')) {try {p.afterUrl = (await S.assets.upload(big.blob)).url} catch {p.afterThumb = small.url} } else p.afterThumb = small.url;
+        await store.patch(id, p, ['claimed']); toast('Marked as cleaned with proof. Shukriya!')
+      } catch (err) {toast(err.message || 'Could not save the photo. Try again.')}
+    });
+    $('bigmap').addEventListener('click', mapInfo); $('heatmap').addEventListener('click', mapInfo);
+    $('bigmap').addEventListener('keydown', e => {if (e.key === 'Enter' || e.key === ' ') {e.preventDefault(); mapInfo(e)} });
+    function mapInfo(e) {
+      const g = e.target.closest('.mk'); if (!g) return; const box = $('mapinfo');
+      if (g.dataset.kind === 'rep') {const r = allReports().find(x => x.id === g.dataset.id); if (!r) return; box.innerHTML = `${r.demo ? 'Example report. ' : ''}<b>${esc(r.area)}</b> · ${esc(STATUS[r.status].l)} · ${esc(ago(r.createdAt))}${r.note ? '<br>' + esc(r.note) : ''}`}
+      else {const p = allPoints().find(x => x.id === g.dataset.id); if (!p) return; box.innerHTML = `<b>${esc(p.name)}</b> · ${p.type === 'water' ? 'Water' : 'Shade'} point in ${esc(p.area)}`}
+      if (!$('p-map').hidden) return; showTab('map'); box.scrollIntoView({block: 'nearest'})
+    }
+
+    /* ---------- heat controls ---------- */
+    const areaOpts = AREAS.map(a => `<option value="${esc(a[0])}">${esc(a[0])}</option>`).join('');
+    $('me-area').innerHTML = areaOpts; $('np-area').innerHTML = areaOpts; $('rep-area').innerHTML = areaOpts;
+    $('me-area').value = S.me.area;
+    $('me-area').addEventListener('change', e => {const a = AREAS.find(x => x[0] === e.target.value); S.me = {area: a[0], lat: a[1], lng: a[2]}; lsSet('sk-me', S.me); renderAll()});
+    $('pt-filter').addEventListener('change', renderHeat);
+    ['temp', 'rh'].forEach(id => $(id).addEventListener('input', () => {S.wx = {t: +$('temp').value, rh: +$('rh').value, src: 'Manual scenario. Adjust the sliders or fetch live weather.'}; lsSet('sk-wx', S.wx); renderHeat()}));
+    function gps(cb) {
+      if (!navigator.geolocation) {toast('GPS is not available here. Pick an area or tap the map.'); return }
+      try {navigator.geolocation.getCurrentPosition(p => cb(p.coords.latitude, p.coords.longitude), () => toast('GPS is blocked in this view. Pick an area or tap the map.'), {timeout: 8000})}
+      catch {toast('GPS is blocked in this view. Pick an area or tap the map.')}
+    }
+    $('gps').addEventListener('click', () => gps((la, ln) => {S.me = {area: 'My GPS location', lat: la, lng: ln}; lsSet('sk-me', S.me); renderAll()}));
+    $('live-wx').addEventListener('click', async () => {
+      const b = $('live-wx'); b.disabled = true; b.textContent = 'Checking...';
+      try {
+        const sample = window.claude?.use ? await claude.use('sample') : null; if (!sample) throw new Error('Live weather is not available in this view. Use the sliders.');
+        const v = await sample.json('Search the web for the current weather in Karachi, Pakistan right now. Reply with JSON only: {"tempC":number,"humidity":number,"summary":string,"observed":string}. humidity is relative humidity percent.', {webSearch: true, cache: false, modelTier: 'default'});
+        const t = Math.round(+v.tempC), rh = Math.round(+v.humidity); if (!isFinite(t) || !isFinite(rh)) throw new Error('Could not read the weather. Use the sliders.');
+        S.wx = {t: Math.min(50, Math.max(20, t)), rh: Math.min(100, Math.max(10, rh)), src: 'Live: ' + String(v.summary || '').slice(0, 80) + ' (' + String(v.observed || 'now').slice(0, 40) + ')'}; lsSet('sk-wx', S.wx); renderHeat();
+      } catch (err) {toast(err.message || 'Could not get live weather.')}
+      b.disabled = false; b.textContent = 'Get live Karachi weather'
+    });
+    $('np-save').addEventListener('click', async () => {
+      const name = $('np-name').value.trim(); if (!name) {toast('Add a name or short description for the point.'); return }
+      const a = AREAS.find(x => x[0] === $('np-area').value);
+      try {await store.put('points', {id: uid(), type: $('np-type').value, name, area: a[0], lat: a[1] + (Math.random() - .5) * .004, lng: a[2] + (Math.random() - .5) * .004, createdAt: Date.now(), addedBy: S.vol || ''}); $('np-name').value = ''; toast('Point added. Thank you!')}
+      catch {toast('Could not save the point.')}
+    });
+
+    /* ---------- report form ---------- */
+    function resetDraft() {
+      S.draft = {photo: null, thumb: null, lat: null, lng: null, size: 'medium', rec: []};
+      $('photo').value = ''; $('photo-prev').hidden = true; $('photo-hint').textContent = 'Tap to take or choose a photo'; $('rec-box').hidden = true; $('rec-out').textContent = '';
+      $('rep-note').value = ''; $('rep-err').textContent = ''; $('rep-name').value = S.vol; setArea($('rep-area').value || AREAS[0][0]); renderSizes()
+    }
+    function setPin(lat, lng) {
+      S.draft.lat = lat; S.draft.lng = lng; $('pickmap').innerHTML = mapSVG({pin: {lat, lng}, points: [], reports: []});
+      $('pin-txt').textContent = 'Pin at ' + lat.toFixed(4) + ', ' + lng.toFixed(4) + '. Tap the map to move it.'
+    }
+    function setArea(name) {const a = AREAS.find(x => x[0] === name) || AREAS[0]; $('rep-area').value = a[0]; setPin(a[1], a[2])}
+    function renderSizes() {$('sizes').innerHTML = SIZES.map(([k, l]) => `<button class="chip" type="button" data-s="${k}" aria-pressed="${S.draft.size === k}">${l}</button>`).join('')}
+    $('sizes').addEventListener('click', e => {const b = e.target.closest('[data-s]'); if (b) {S.draft.size = b.dataset.s; renderSizes()} });
+    $('rep-area').addEventListener('change', e => setArea(e.target.value));
+    $('pickmap').addEventListener('click', e => {
+      const svg = e.currentTarget.querySelector('svg'); if (!svg) return; const [la, ln] = svgPoint(svg, e);
+      setPin(Math.min(BB.la1, Math.max(BB.la0, la)), Math.min(BB.ln1, Math.max(BB.ln0, ln)))
+    });
+    $('rep-gps').addEventListener('click', () => gps((la, ln) => setPin(la, ln)));
+    $('open-report').addEventListener('click', () => {resetDraft(); $('ov').hidden = false; $('rep-h').scrollIntoView();});
+    const closeRep = () => {$('ov').hidden = true; $('open-report').focus()};
+    $('rep-cancel').addEventListener('click', closeRep);
+    $('ov').addEventListener('click', e => {if (e.target === $('ov')) closeRep()});
+    document.addEventListener('keydown', e => {if (e.key === 'Escape' && !$('ov').hidden) closeRep()});
+
+    function shrink(file, max, q) {
+      return new Promise((res, rej) => {
+        const u = URL.createObjectURL(file), im = new Image();
+        im.onload = () => {
+          const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? res({blob: b, url: c.toDataURL('image/jpeg', q)}) : rej(new Error('Could not read this photo.')), 'image/jpeg', q)
+        };
+        im.onerror = () => {URL.revokeObjectURL(u); rej(new Error('Could not read this photo. Try a JPEG or PNG.'))}; im.src = u
+      })
+    }
+    $('photo').addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return; $('rep-err').textContent = '';
+      try {
+        const big = await shrink(f, 960, .75), small = await shrink(f, 260, .5);
+        S.draft.photo = big.blob; S.draft.thumb = small.url; S.draft.rec = []; $('rec-out').textContent = '';
+        $('photo-prev').src = big.url; $('photo-prev').hidden = false; $('photo-hint').textContent = 'Tap to change photo'; $('rec-box').hidden = false;
+      } catch (err) {$('rep-err').textContent = err.message}
+    });
+
+    /* Bonus: recyclable spotting. Uses the page's AI capability (Claude). */
+    $('rec-btn').addEventListener('click', async () => {
+      const b = $('rec-btn'); if (!S.draft.photo) return; b.disabled = true; b.textContent = 'Looking...';
+      try {
+        const sample = window.claude?.use ? await claude.use('sample') : null; if (!sample) throw new Error('Recyclable spotting is not available in this view.');
+        const lim = await sample.limits(); if (!lim?.images) throw new Error('Image analysis is not available in this view.');
+        const v = await sample.json('This photo shows a pile of street garbage in Karachi. List the recyclable materials you can actually see. Reply with JSON only: {"items":[{"material":"PET plastic bottles|Plastic bags|Cardboard|Paper|Glass|Aluminium cans|Metal scrap|Textiles|E-waste|Other","note":"4 words max"}],"nonRecyclable":"one short phrase"}. Return an empty items array if nothing is clearly recyclable. Do not guess.', {images: [S.draft.photo], cache: false, modelTier: 'default'});
+        const items = [...new Set((v.items || []).map(x => String(x.material || '').slice(0, 40)).filter(Boolean))].slice(0, 6);
+        S.draft.rec = items; $('rec-out').innerHTML = items.length ? items.map(x => `<span class="tag">${esc(x)}</span>`).join('') : '<span class="note">No clear recyclables spotted.</span>';
+      } catch (err) {toast(err.message || 'Could not analyse the photo.')}
+      b.disabled = false; b.textContent = 'Spot recyclables again'
+    });
+
+    $('rep-form').addEventListener('submit', async e => {
+      e.preventDefault(); const err = $('rep-err'); err.textContent = '';
+      if (!S.draft.photo) {err.textContent = 'Add a photo of the garbage pile.'; return }
+      if (S.draft.lat == null) {err.textContent = 'Choose the location: pick an area, use GPS or tap the map.'; return }
+      const btn = $('rep-submit'); btn.disabled = true; btn.textContent = 'Submitting...';
+      try {
+        const r = {
+          id: uid(), area: $('rep-area').value, lat: S.draft.lat, lng: S.draft.lng, size: S.draft.size, note: $('rep-note').value.trim(), reporter: $('rep-name').value.trim(),
+          recyclables: S.draft.rec, status: 'open', createdAt: Date.now()
+        };
+        if (S.assets) {try {const up = await S.assets.upload(S.draft.photo); r.photoId = up.id; r.photoUrl = up.url} catch {r.thumb = S.draft.thumb} } else r.thumb = S.draft.thumb;
+        await store.put('reports', r); closeRep(); toast('Report submitted. Volunteers can now claim it.'); showTab('list');
+      } catch (ex) {err.textContent = 'Could not save the report. Check your connection and try again.'}
+      btn.disabled = false; btn.textContent = 'Submit report'
+    });
+
+    /* ---------- start ---------- */
+    renderAll(); renderSizes();
+    store.init();
+  </script>
+  <script
+    type="module">const h = self.claude?.hot, $ = i => document.getElementById(i), v = e => /checkbox|radio/.test(e.type) ? e.checked : e.value, was = {}, t = {}, L = new Promise(r => addEventListener('DOMContentLoaded', r)).then(() => document.querySelectorAll('input,textarea,select').forEach(e => {if (/^[cr]|-o/.test(e.type) || !/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['', e.type, e.id, e.name, e.autocomplete, e.ariaLabel, e.placeholder, e.labels?.[0]?.textContent, ''].join().replace(/[A-Z]+/g, c => ' ' + c))) was[e.id] = v(e)})); let n = 0; for (const x of ['keydown', 'pointerdown']) addEventListener(x, e => e.isTrusted && (n = 0), true); addEventListener('input', e => {t[e.target.id] = 1; h?.snapshot(() => ({_: Object.keys(t).filter(i => i in was && $(i)).map(i => [i, was[i], v($(i))]), n: n + 1}))}, true); h?.ready(async d => {await L; if ((n = d.n | 0) < 9) d._?.forEach(([i, a, b]) => {const e = $(i), c = e && v(e); if (e && was[i] === a && c !== b) if (b === !!b) e.click(); else if (e.value = b, e.value !== b) e.value = c; else for (const x of ['input', 'change']) e.dispatchEvent(new Event(x, {bubbles: true}))})})</script>
+</body>
+
+</html>
